@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Couch Committee: What should we watch tonight?</title>
+    <meta
+      name="description"
+      content="A shared list of movies and shows for the people you watch with, so picking what’s next takes a minute, not an evening."
+    />
+    <link rel="canonical" href="https://thecouchcommittee.com/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Couch Committee: What should we watch tonight?"
+    />
+    <meta
+      property="og:description"
+      content="A shared list of movies and shows for the people you watch with, so picking what’s next takes a minute, not an evening."
+    />
+    <meta property="og:url" content="https://thecouchcommittee.com/" />
+    <meta
+      property="og:image"
+      content="https://thecouchcommittee.com/images/share.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="images/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="images/icon.png" />
+    <link
+      rel="preload"
+      href="fonts/fredoka-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./" aria-current="page">Couch Committee</a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="how-it-works.html">How it works</a>
+          <a href="https://www.couch-committee.com/session/new">Sign in</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <div class="stack">
+            <h1>What should we watch tonight?</h1>
+            <p class="lead">
+              Couch Committee keeps one list of movies and shows for everyone on
+              your couch. Put it in order together, and what’s next is already
+              decided when you sit down.
+            </p>
+            <div class="actions">
+              <a
+                class="button"
+                href="https://www.couch-committee.com/session/new"
+                >Start a list</a
+              >
+              <a href="how-it-works.html">See how it works</a>
+            </div>
+          </div>
+          <img
+            src="images/couch.png"
+            width="860"
+            height="540"
+            alt="Two people and a dog in a bow tie sharing an orange couch and a tub of popcorn"
+          />
+        </div>
+      </section>
+
+      <section class="band band-mist">
+        <div class="wrap split">
+          <div class="stack">
+            <h2>Whatever’s on top is what’s on.</h2>
+            <p>
+              Drag a title up when you can’t wait. Mark an episode as watched
+              and the list moves on to the next one.
+            </p>
+            <p>Try it with this pretend list.</p>
+            <p class="status quiet" data-demo-status role="status"></p>
+            <button type="button" class="small-button" data-demo-reset hidden>
+              Start over
+            </button>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <h3>Friday nights</h3>
+              <span>You, Sam, and Alice</span>
+            </div>
+            <ol class="rows" data-demo-list>
+              <li class="row" data-episodes="6" data-next="4">
+                <button
+                  type="button"
+                  class="handle"
+                  aria-label="Move Harbor Lights: Season 2. Use the up and down arrow keys."
+                >
+                  ⠿
+                </button>
+                <span class="row-text"
+                  ><strong>Harbor Lights: Season 2</strong
+                  ><small
+                    >Series · Next: Episode
+                    <span data-next-number>4</span></small
+                  ></span
+                >
+                <button
+                  type="button"
+                  class="small-button"
+                  data-watch
+                  aria-label="Mark Harbor Lights: Season 2 as watched"
+                >
+                  Watched
+                </button>
+              </li>
+              <li class="row">
+                <button
+                  type="button"
+                  class="handle"
+                  aria-label="Move The Long Way to Lisbon. Use the up and down arrow keys."
+                >
+                  ⠿
+                </button>
+                <span class="row-text"
+                  ><strong>The Long Way to Lisbon</strong
+                  ><small>Movie · 1h 52m</small
+                  ><em>“Sam says the finale is wild.”</em></span
+                >
+                <button
+                  type="button"
+                  class="small-button"
+                  data-watch
+                  aria-label="Mark The Long Way to Lisbon as watched"
+                >
+                  Watched
+                </button>
+              </li>
+              <li class="row">
+                <button
+                  type="button"
+                  class="handle"
+                  aria-label="Move Goose Patrol. Use the up and down arrow keys."
+                >
+                  ⠿
+                </button>
+                <span class="row-text"
+                  ><strong>Goose Patrol</strong><small>Movie · 1h 34m</small
+                  ><span class="tag">Alice+</span></span
+                >
+                <button
+                  type="button"
+                  class="small-button"
+                  data-watch
+                  aria-label="Mark Goose Patrol as watched"
+                >
+                  Watched
+                </button>
+              </li>
+              <li class="row">
+                <button
+                  type="button"
+                  class="handle"
+                  aria-label="Move Night Ferry: Season 1. Use the up and down arrow keys."
+                >
+                  ⠿
+                </button>
+                <span class="row-text"
+                  ><strong>Night Ferry: Season 1</strong
+                  ><small>Series · Next: Episode 7</small></span
+                >
+                <span class="badge">Coming Friday</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <h2>It remembers, so you don’t have to.</h2>
+          <dl class="facts">
+            <div>
+              <dt>Where you left off</dt>
+              <dd>
+                Each season shows its next episode, and flags one that isn’t out
+                yet.
+              </dd>
+            </div>
+            <div>
+              <dt>Why you added it</dt>
+              <dd>
+                Leave a note with any title. Three months on, you’ll know who
+                recommended it.
+              </dd>
+            </div>
+            <div>
+              <dt>Who to wait for</dt>
+              <dd>
+                Tag the ones to save until everyone’s home, then filter the list
+                by tag.
+              </dd>
+            </div>
+            <div>
+              <dt>Where it’s playing</dt>
+              <dd>
+                See where each title is available in the US to stream, rent, or
+                buy.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="closing band">
+        <div class="wrap">
+          <h2>Get your list started before tonight.</h2>
+          <a class="button" href="https://www.couch-committee.com/session/new"
+            >Sign in with Google</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>Couch Committee</span>
+        <span
+          >Title data in the app comes from
+          <a href="https://www.themoviedb.org/">TMDB</a>, and streaming
+          availability from
+          <a href="https://www.justwatch.com/">JustWatch</a>.</span
+        >
+      </div>
+    </footer>
+  </body>
+</html>

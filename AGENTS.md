@@ -13,6 +13,18 @@ share lists of movies and show seasons, reorder them, and record what they watch
 Read the relevant doc before changing behavior, and update it in the same change when behavior or
 structure changes. The docs describe the app as it is now, not as it once was.
 
+## Keep the user-facing explanations current
+
+Two places explain the app to people, and both go stale quietly because no test catches it. When a
+change adds, removes, or renames something users see, update them in the same change:
+
+- The in-app "How it works" page (`app/views/welcomes/show.html.erb`), which new users see once
+  and anyone can reopen from the account menu.
+- The public website in `marketing-site/` (`index.html` and `how-it-works.html`). It's plain
+  static HTML, separate from the Rails app (see README), so search it for the feature by name.
+
+Describe only what the app does today. Don't advertise features that are planned or deferred.
+
 ## Guiding principle
 
 "Clean, simple architecture, nothing super fancy." Use plain Rails wherever it is enough. Don't
