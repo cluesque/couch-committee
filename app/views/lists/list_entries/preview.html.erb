@@ -1,11 +1,9 @@
 <% content_for :title, "#{@title.full_name} · Add to #{@list.name} · Couch Committee" %>
 
 <% if params[:from] == "seasons" %>
-  <%= back_link "#{@title.name} seasons", seasons_list_list_entries_path(@list,
-        tmdb_show_id: @title.tmdb_id, q: @query, recommendation: params[:recommendation].presence) %>
+  <%= back_link "#{@title.name} seasons", seasons_list_list_entries_path(@list, tmdb_show_id: @title.tmdb_id, q: @query) %>
 <% else %>
-  <%= back_link "Search results", new_list_list_entry_path(@list,
-        q: @query, recommendation: params[:recommendation].presence) %>
+  <%= back_link "Search results", new_list_list_entry_path(@list, q: @query) %>
 <% end %>
 
 <%= render "titles/header", title: @title %>
@@ -32,12 +30,12 @@
   <% if @on_list %>
     <p class="text-body-secondary mb-0">Already on <%= @list.name %>.</p>
   <% else %>
-    <% hidden = @title.series? ? { tmdb_show_id: @title.tmdb_id, q: @query } : { q: @query } %>
-    <%= render "add_title_form", hidden: hidden, card: false %>
+    <% fields = @title.series? ? { tmdb_show_id: @title.tmdb_id, season: @title.season } : { tmdb_movie_id: @title.tmdb_id } %>
     <div>
-      <%= button_tag "Add to #{@list.name}", form: "add_title",
-            name: @title.series? ? "season" : "tmdb_movie_id", value: @title.series? ? @title.season : @title.tmdb_id,
-            class: "btn btn-primary" %>
+      <%# Name the season even when it's a show's first, as the season picker does. %>
+      <%= render "add_button", name: @title.series? ? "#{@title.name}: Season #{@title.season}" : @title.name,
+            fields: fields.merge(q: @query),
+            label: "Add to #{@list.name}", button_class: "btn btn-primary", aria_label: nil %>
     </div>
   <% end %>
 </div>

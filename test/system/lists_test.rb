@@ -17,12 +17,14 @@ class ListsTest < ApplicationSystemTestCase
     click_on "Seasons of The Bear"
     assert_text "Which season should go on Movie night?"
     click_on "Add The Bear: Season 1"
+    within(".modal.show") { click_on "Add" }
     assert_text "Added The Bear."
 
     click_on "Add a title"
     fill_in "Search movies and shows", with: "arrival"
     click_on "Search"
     click_on "Add Arrival", match: :first
+    within(".modal.show") { click_on "Add" }
     assert_text "Added Arrival."
 
     within "ol" do
@@ -45,6 +47,7 @@ class ListsTest < ApplicationSystemTestCase
     click_on "Search"
     assert_text "Entered by hand"
     click_on "Add Sequel"
+    within(".modal.show") { click_on "Add" }
 
     within("ol") { assert_text "Coming Dec 25" }
   ensure

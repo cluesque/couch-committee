@@ -23,16 +23,32 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "Arrival", result_names.first
     assert_select "ul:first-of-type li:first-child", text: /2016/
-    assert_select "form#add_title[action=?]", list_list_entries_path(@list)
-    assert_select "button[form=add_title][name=tmdb_movie_id][value='329865']", "Add"
+    assert_select "button[aria-label='Add Arrival'][data-bs-toggle=modal]", "Add"
+    assert_select "a.result-details[href=?]", preview_list_list_entries_path(@list, tmdb_movie_id: 329865, q: "arrival")
+  end
+
+  test "each Add button asks first, with room for a recommendation" do
+    get new_list_list_entry_path(@list, q: "arrival")
+
+    target = css_select("button[aria-label='Add Arrival']").first["data-bs-target"]
+    assert_select ".modal#{target}" do
+      assert_select "h2", "Add Arrival to Movie night?"
+      assert_select "form[action=?][method=post]", list_list_entries_path(@list) do
+        assert_select "input[type=hidden][name=tmdb_movie_id][value='329865']"
+        assert_select "input[type=hidden][name=q][value=arrival]"
+        assert_select "label", "Why this one? (optional)"
+        assert_select "input[type=text][name=recommendation][maxlength='500']"
+        assert_select "input[type=submit][value=Add]"
+      end
+    end
   end
 
   test "a show leads to its seasons rather than an Add button" do
     get new_list_list_entry_path(@list, q: "the bear")
 
     assert_equal "The Bear", result_names.first
-    assert_select "button[form=add_title][name=tmdb_show_id][value='136315'][formaction=?]",
-      seasons_list_list_entries_path(@list), text: "Seasons ›"
+    assert_select "a[href=?]", seasons_list_list_entries_path(@list, tmdb_show_id: 136315, q: "the bear"), text: "Seasons ›"
+    assert_select "button[aria-label='Add The Bear']", count: 0
     assert_not_includes result_names, "Bart the Bear"
   end
 
@@ -40,16 +56,19 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     get new_list_list_entry_path(@list, q: "baby reindeer")
 
     assert_equal "Baby Reindeer", result_names.first
-    assert_select "button[form=add_title][name=tmdb_show_id][value='241259'][formaction=?]",
-      list_list_entries_path(@list, season: 1), text: "Add"
-    assert_select "button[value='241259']", text: "Seasons ›", count: 0
+    assert_select "button[aria-label='Add Baby Reindeer']", "Add"
+    assert_select ".modal form" do
+      assert_select "input[name=tmdb_show_id][value='241259']"
+      assert_select "input[name=season][value='1']"
+    end
+    assert_select "a", text: "Seasons ›", count: 0
   end
 
   test "shows TMDB can't tell us more about keep the season picker" do
     get new_list_list_entry_path(@list, q: "the bear")
 
     # FakeTmdb has no details for Masha and the Bear (46080), so its season count is unknown.
-    assert_select "button[name=tmdb_show_id][value='46080']", text: "Seasons ›"
+    assert_select "a[href=?]", seasons_list_list_entries_path(@list, tmdb_show_id: 46080, q: "the bear"), text: "Seasons ›"
   end
 
   test "adding a one-season show imports its season" do
@@ -66,7 +85,7 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     get new_list_list_entry_path(@list, q: "baby reindeer")
 
     assert_select "ul:first-of-type li:first-child", text: /On this list/
-    assert_select "ul:first-of-type li:first-child button:not(.result-details)", count: 0
+    assert_select "ul:first-of-type li:first-child button", count: 0
   end
 
   test "nothing is listed until there's a search" do
@@ -88,8 +107,9 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     get new_list_list_entry_path(@list, q: "bear")
 
     assert_select "h2", "Entered by hand"
-    assert_select "button[form=add_title][name=title_id][value=?]", hand_entered.id.to_s
-    assert_select "button[name=title_id]", count: 1
+    assert_select "button[aria-label='Add The Bear: Season 2']"
+    assert_select ".modal input[name=title_id][value=?]", hand_entered.id.to_s
+    assert_select ".modal input[name=title_id]", count: 1
   end
 
   test "SQL wildcards in the search are taken literally" do
@@ -106,7 +126,7 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     get new_list_list_entry_path(@list, q: "arrival")
 
     assert_select "ul:first-of-type li:first-child", text: /On this list/
-    assert_select "ul:first-of-type li:first-child button:not(.result-details)", count: 0
+    assert_select "ul:first-of-type li:first-child button", count: 0
   end
 
   test "when TMDB can't be reached, the search says so" do
@@ -126,8 +146,14 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "The Bear"
     assert_equal [ "Season 1", "Season 2", "Season 3", "Season 4", "Season 5" ], css_select(".title-name").map(&:text)
     assert_select "li:first-child", text: /2022 · 8 episodes/
-    assert_select "form#add_title input[name=tmdb_show_id][value='136315']"
-    assert_select "button[form=add_title][name=season][value='1']"
+    assert_select "li:first-child button[aria-label='Add The Bear: Season 1']"
+    assert_select "li:first-child .modal form" do
+      assert_select "input[name=tmdb_show_id][value='136315']"
+      assert_select "input[name=season][value='1']"
+      assert_select "input[name=q][value=?]", "the bear"
+    end
+    assert_select "li:first-child a.result-details[href=?]",
+      preview_list_list_entries_path(@list, tmdb_show_id: 136315, season: 1, q: "the bear", from: "seasons")
     assert_select "a[href=?]", new_list_list_entry_path(@list, q: "the bear"), text: "← Search results"
   end
 
@@ -137,7 +163,7 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     get seasons_list_list_entries_path(@list, tmdb_show_id: 136315)
 
     assert_select "li:first-child", text: /On this list/
-    assert_select "li:first-child button:not(.result-details)", count: 0
+    assert_select "li:first-child button", count: 0
   end
 
   test "when TMDB can't be reached, the seasons page sends you back to search" do
@@ -180,25 +206,10 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 136315, 1, 8 ], [ season.tmdb_id, season.season, season.episodes.count ]
   end
 
-  test "the search results offer an optional recommendation that Enter can't submit by accident" do
-    get new_list_list_entry_path(@list, q: "arrival", recommendation: "Kept from before")
-
-    assert_select "form#add_title input[name=recommendation][value=?]", "Kept from before"
-    assert_select "form#add_title > button[type=submit][disabled]:first-child"
-  end
-
   test "adding a movie with a recommendation" do
     post list_list_entries_path(@list), params: { tmdb_movie_id: 329865, recommendation: "Pat loved it" }
 
     assert_equal "Pat loved it", @list.list_entries.sole.recommendation
-  end
-
-  test "a recommendation typed before choosing a show's seasons comes along" do
-    post seasons_list_list_entries_path(@list), params: { tmdb_show_id: 136315, q: "the bear", recommendation: "So good" }
-
-    assert_redirected_to seasons_list_list_entries_path(@list, tmdb_show_id: 136315, q: "the bear", recommendation: "So good")
-    follow_redirect!
-    assert_select "form#add_title input[name=recommendation][value=?]", "So good"
   end
 
   test "adding a season with a recommendation" do
@@ -207,14 +218,14 @@ class Lists::ListEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "So good", @list.list_entries.sole.recommendation
   end
 
-  test "a recommendation that's too long is refused, keeping the search and what was typed" do
+  test "a recommendation that's too long is refused, keeping the search" do
     long = "a" * 501
 
     assert_no_difference "ListEntry.count" do
       post list_list_entries_path(@list), params: { tmdb_movie_id: 329865, q: "arrival", recommendation: long }
     end
 
-    assert_redirected_to new_list_list_entry_path(@list, q: "arrival", recommendation: long)
+    assert_redirected_to new_list_list_entry_path(@list, q: "arrival")
     assert_match(/Couldn't add Arrival: Recommendation is too long/, flash[:alert])
   end
 

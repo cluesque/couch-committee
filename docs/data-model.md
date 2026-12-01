@@ -93,8 +93,8 @@ and UI all became "list".
 - `state` — enum: `not_started` (default), `in_progress`, `watched`, `cancelled`
 - `cancelled_at`
 - `cancel_note`
-- `recommendation` — optional string (up to 500 characters): why it's on the list, entered when
-  adding the title or later
+- `recommendation` — optional string (up to 500 characters): why it's on the list, entered in the
+  dialog that confirms an "Add", or later from the entry's page
 
 A `ListEntry` represents one occurrence of a Title being listed in a List, and one watch-through
 ("cycle") of it. It persists indefinitely — it is never deleted — so the historical view can show

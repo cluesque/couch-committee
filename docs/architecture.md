@@ -16,7 +16,12 @@ over extra gems/frameworks wherever plain Rails is enough.
   Popper) is vendored via importmap. Its data-attribute components (collapse, dropdown, modal)
   use event delegation, so they keep working across Turbo page visits without an adapter; only
   tooltips and popovers, which need explicit initialization, would need a small Stimulus
-  controller. (The navbar's account menu is a Bootstrap dropdown.) This gets mobile-first layout and a full set of ready components (cards,
+  controller. (The navbar's account menu is a Bootstrap dropdown, and each "Add" on the search,
+  season, and preview pages opens its own Bootstrap modal to confirm and take an optional
+  recommendation.) The one thing Turbo needs help with is its page cache: leaving a page with a
+  modal open would keep it open in the copy Turbo shows on Back or Forward, so `application.js`
+  closes open modals on `turbo:before-cache`. The modals skip the `fade` animation so that close
+  is instant. This gets mobile-first layout and a full set of ready components (cards,
   list-groups, badges, buttons) essentially for free, which maps directly onto this app's UI
   (list rows, status badges, forms).
 - **Auth**: Basecamp's `google_sign_in` gem (a small Rails engine over the `oauth2` gem, not

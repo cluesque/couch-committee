@@ -6,17 +6,14 @@
 <p class="text-body-secondary mb-3">Which season should go on <%= @list.name %>?</p>
 
 <% if @seasons.any? %>
-  <%= render "add_title_form", hidden: { q: @query, tmdb_show_id: @show["id"], from: "seasons" } %>
-
   <ul class="list-group mb-3">
     <% @seasons.each do |season| %>
       <% number = season["season_number"] %>
       <% in_catalog = @seasons_in_catalog[number] %>
       <li class="list-group-item d-flex align-items-center gap-2">
-        <%= button_tag form: "add_title", name: "season", value: number,
-              formaction: preview_list_list_entries_path(@list),
+        <%= link_to preview_list_list_entries_path(@list, tmdb_show_id: @show["id"], season: number, q: @query, from: "seasons"),
               "aria-label": "Season #{number} details",
-              class: "result-details btn p-0 border-0 text-start text-reset d-flex align-items-center gap-2 flex-grow-1 min-w-0" do %>
+              class: "result-details text-reset text-decoration-none d-flex align-items-center gap-2 flex-grow-1 min-w-0" do %>
           <%= poster_thumb(season["poster_path"] || @show["poster_path"]) %>
           <span class="flex-grow-1 min-w-0">
             <span class="title-name d-block"><%= season["name"].presence || "Season #{number}" %></span>
@@ -29,8 +26,8 @@
         <% if in_catalog && @active_title_ids.include?(in_catalog.id) %>
           <span class="small text-body-secondary text-nowrap">On this list</span>
         <% else %>
-          <%= button_tag "Add", form: "add_title", name: "season", value: number,
-                class: "btn btn-sm btn-outline-primary", "aria-label": "Add #{@show["name"]}: Season #{number}" %>
+          <%= render "add_button", name: "#{@show["name"]}: Season #{number}",
+                fields: { tmdb_show_id: @show["id"], season: number, q: @query } %>
         <% end %>
       </li>
     <% end %>
