@@ -28,8 +28,8 @@ Rails.application.routes.draw do
       resource :history, only: :show
       resources :list_entries, only: %i[ show new create ] do
         patch :reorder, on: :collection
-        match :seasons, on: :collection, via: %i[ get post ]
-        match :preview, on: :collection, via: %i[ get post ]
+        get :seasons, on: :collection
+        get :preview, on: :collection
         scope module: :list_entries do
           resources :viewings, only: %i[ new create destroy ]
           resource :cancellation, only: %i[ new create ]

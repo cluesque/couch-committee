@@ -14,20 +14,19 @@ class Lists::ListEntries::PreviewsTest < ActionDispatch::IntegrationTest
 
   test "search results open a preview of each movie, or a one-season show" do
     get new_list_list_entry_path(@list, q: "arrival")
-    assert_select "button.result-details[name=tmdb_movie_id][value='329865'][formaction=?]",
-      preview_list_list_entries_path(@list)
+    assert_select "a.result-details[href=?]", preview_list_list_entries_path(@list, tmdb_movie_id: 329865, q: "arrival")
 
     get new_list_list_entry_path(@list, q: "baby reindeer")
-    assert_select "button.result-details[name=tmdb_show_id][value='241259'][formaction=?]",
-      preview_list_list_entries_path(@list, season: 1)
+    assert_select "a.result-details[href=?]",
+      preview_list_list_entries_path(@list, tmdb_show_id: 241259, season: 1, q: "baby reindeer")
   end
 
   test "a show with several seasons opens its season picker, where each season opens a preview" do
     get new_list_list_entry_path(@list, q: "the bear")
-    assert_select "button.result-details[value='136315'][formaction=?]", seasons_list_list_entries_path(@list)
+    assert_select "a.result-details[href=?]", seasons_list_list_entries_path(@list, tmdb_show_id: 136315, q: "the bear")
 
     get seasons_list_list_entries_path(@list, tmdb_show_id: 136315)
-    assert_select "button.result-details[name=season][value='1'][formaction=?]", preview_list_list_entries_path(@list)
+    assert_select "a.result-details[href=?]", preview_list_list_entries_path(@list, tmdb_show_id: 136315, season: 1, from: "seasons")
   end
 
   test "a movie's preview shows what its list entry would, without adding it to the catalog" do
@@ -40,7 +39,12 @@ class Lists::ListEntries::PreviewsTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Movie · 2016 · 1h 56m · PG-13/
     assert_select "p.title-overview"
     assert_select "img.provider-logo[alt=Kanopy]"
-    assert_select "button[form=add_title][name=tmdb_movie_id][value='329865']", "Add to Movie night"
+    assert_select "button[data-bs-toggle=modal]", "Add to Movie night"
+    assert_select ".modal" do
+      assert_select "h2", "Add Arrival to Movie night?"
+      assert_select "input[name=tmdb_movie_id][value='329865']"
+      assert_select "input[name=recommendation]"
+    end
     assert_select "a[href=?]", new_list_list_entry_path(@list, q: "arrival"), text: "← Search results"
   end
 
@@ -48,8 +52,12 @@ class Lists::ListEntries::PreviewsTest < ActionDispatch::IntegrationTest
     get preview_list_list_entries_path(@list, tmdb_show_id: 136315, season: 1)
 
     assert_select "ol li img.episode-still", count: 8
-    assert_select "form#add_title input[name=tmdb_show_id][value='136315']"
-    assert_select "button[form=add_title][name=season][value='1']", "Add to Movie night"
+    assert_select "button[data-bs-toggle=modal]", "Add to Movie night"
+    assert_select ".modal" do
+      assert_select "h2", "Add The Bear: Season 1 to Movie night?"
+      assert_select "input[name=tmdb_show_id][value='136315']"
+      assert_select "input[name=season][value='1']"
+    end
   end
 
   test "a season reached through the picker leads back to it" do
@@ -59,21 +67,13 @@ class Lists::ListEntries::PreviewsTest < ActionDispatch::IntegrationTest
       text: "← The Bear seasons"
   end
 
-  test "a recommendation typed on the search page comes along to the preview" do
-    post preview_list_list_entries_path(@list), params: { tmdb_movie_id: 329865, q: "arrival", recommendation: "Pat loved it" }
-
-    assert_redirected_to preview_list_list_entries_path(@list, tmdb_movie_id: 329865, q: "arrival", recommendation: "Pat loved it")
-    follow_redirect!
-    assert_select "form#add_title input[name=recommendation][value=?]", "Pat loved it"
-  end
-
   test "something already on the list says so instead of offering Add" do
     @list.add(Tmdb::Importer.new(client: Tmdb::Client.new(token: "test")).import_movie(329865))
 
     get preview_list_list_entries_path(@list, tmdb_movie_id: 329865)
 
     assert_select "p", "Already on Movie night."
-    assert_select "button[form=add_title]", count: 0
+    assert_select ".modal", count: 0
   end
 
   test "the preview says where else on my lists the title is waiting or has been watched" do

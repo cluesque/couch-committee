@@ -1,6 +1,5 @@
 class Lists::ListEntriesController < ApplicationController
   TMDB_UNAVAILABLE = "Couldn't reach TMDB just now. Please try again."
-  PREVIEW_PARAMS = %i[ tmdb_movie_id tmdb_show_id season q recommendation from ].freeze
 
   before_action :set_list
 
@@ -27,14 +26,8 @@ class Lists::ListEntriesController < ApplicationController
     flash.now[:alert] = TMDB_UNAVAILABLE
   end
 
-  # A TV show's seasons, to pick one to add. The search page's "Seasons ›" buttons POST here (so a
-  # recommendation typed there comes along) and are redirected to the GET.
+  # A TV show's seasons, to pick one to add.
   def seasons
-    if request.post?
-      return redirect_to seasons_list_list_entries_path(@list,
-        tmdb_show_id: params.expect(:tmdb_show_id), q: params[:q], recommendation: params[:recommendation].presence)
-    end
-
     @query = params[:q]
     @show = show_details(params.expect(:tmdb_show_id))
     @seasons = @show["seasons"].reject { |season| season["season_number"].to_i.zero? }
@@ -44,14 +37,8 @@ class Lists::ListEntriesController < ApplicationController
     redirect_to new_list_list_entry_path(@list, q: @query), alert: TMDB_UNAVAILABLE
   end
 
-  # A TMDB movie or season, shown as its list entry would be, to look over before adding. Search
-  # and season-page buttons POST here (bringing any recommendation typed there) and are redirected.
+  # A TMDB movie or season, shown as its list entry would be, to look over before adding.
   def preview
-    if request.post?
-      return redirect_to preview_list_list_entries_path(@list,
-        **params.slice(*PREVIEW_PARAMS).permit!.to_h.compact_blank.symbolize_keys)
-    end
-
     @query = params[:q]
     @title = if params[:tmdb_movie_id].present?
       importer.build_movie(params[:tmdb_movie_id])
@@ -136,9 +123,9 @@ class Lists::ListEntriesController < ApplicationController
         .sort_by { |entry| [ entry.active? ? 0 : 1, -(entry.last_viewed_on&.jd || 0) ] }
     end
 
-    # Back to the search, keeping what was typed.
+    # Back to the search, keeping what was searched for.
     def search_again_path
-      new_list_list_entry_path(@list, q: params[:q], recommendation: params[:recommendation].presence)
+      new_list_list_entry_path(@list, q: params[:q])
     end
 
     def refusal(title, entry)
