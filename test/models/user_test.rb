@@ -107,4 +107,25 @@ class UserTest < ActiveSupport::TestCase
     def google_identity(**claims)
       GoogleSignIn::Identity.new(FakeGoogle.authorization_code_for(**claims))
     end
+
+  test "my services start out empty, and can be replaced all at once" do
+    user = create(:user)
+    assert_empty user.service_ids
+
+    user.update_service_ids([ "8", "15", "", "8" ])
+    assert_equal [ 8, 15 ], user.service_ids.sort
+
+    user.update_service_ids([ "15", "337" ])
+    assert_equal [ 15, 337 ], user.service_ids.sort
+
+    user.update_service_ids([ "" ])
+    assert_empty user.service_ids
+  end
+
+  test "my services are just mine" do
+    pat, sam = create_list(:user, 2)
+    pat.update_service_ids([ 8 ])
+
+    assert_empty sam.service_ids
+  end
 end

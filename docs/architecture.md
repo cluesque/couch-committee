@@ -71,6 +71,9 @@ object framework (dry-rb, interactor, etc.) — just a plain class with a `.call
 - A lazy Turbo Frame for "Where to watch" on title and entry pages. It's fetched live from TMDB
   (and cached for a few hours), so loading it separately keeps a slow TMDB call from holding up
   the page.
+- A list filtered to "My services" looks up where to watch for each of its titles while rendering
+  the page (cached, so usually instant). A cold cache means one TMDB call per movie or show; if
+  that turns out to be slow, the list body could become a lazy frame too.
 - No Turbo Streams so far. Recording a watch redirects back to the list, which re-renders with
   the new state, and a reorder is already reflected in the DOM before it's saved. Streams would earn
   their place only if other members' open pages had to update live.
@@ -115,6 +118,7 @@ Lists::MembershipsController   # add someone by email, remove someone, leave —
 Lists::TagsController          # rename, recolor, delete a tag — in place on the list's edit page
 TitlesController                # browse the global catalog — not list-nested, since Titles are global
 ViewingsController              # index — "Recently watched" across all my lists, from the account menu
+ServicesController              # show, update — "My services", from the account menu
 Lists::ListEntriesController  # new (search TMDB), seasons (pick a show's season), create (import
                                 # and add a title), reorder — nested under list
 Lists::ListEntries::ViewingsController  # new/create — the "Mark as watched" form, from an entry;

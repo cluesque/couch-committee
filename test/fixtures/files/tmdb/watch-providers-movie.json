@@ -1,0 +1,234 @@
+{
+  "results": [
+    {
+      "display_priorities": {
+        "CA": 11,
+        "US": 9
+      },
+      "display_priority": 11,
+      "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+      "provider_name": "Apple TV Store",
+      "provider_id": 2
+    },
+    {
+      "display_priorities": {
+        "CA": 22,
+        "US": 20
+      },
+      "display_priority": 22,
+      "logo_path": "/aZRENwYILujqs0RVOZutTh0BVGV.png",
+      "provider_name": "Google Play Movies",
+      "provider_id": 3
+    },
+    {
+      "display_priorities": {
+        "CA": 3,
+        "US": 1
+      },
+      "display_priority": 3,
+      "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.png",
+      "provider_name": "Netflix",
+      "provider_id": 8
+    },
+    {
+      "display_priorities": {
+        "CA": 10,
+        "US": 8
+      },
+      "display_priority": 10,
+      "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+      "provider_name": "Amazon Video",
+      "provider_id": 10
+    },
+    {
+      "display_priorities": {
+        "CA": 37,
+        "US": 35
+      },
+      "display_priority": 37,
+      "logo_path": "/cltb8XKan9ierp23ItPmCOcVLRa.png",
+      "provider_name": "Kanopy",
+      "provider_id": 191
+    },
+    {
+      "display_priorities": {
+        "CA": 23,
+        "US": 21
+      },
+      "display_priority": 23,
+      "logo_path": "/5Maob4o5w8oZnNeYpCDyVFD3M7X.png",
+      "provider_name": "YouTube",
+      "provider_id": 192
+    },
+    {
+      "display_priorities": {
+        "CA": 7,
+        "US": 5
+      },
+      "display_priority": 7,
+      "logo_path": "/5eZ872CghnHFLB1j8grszbrx0dx.png",
+      "provider_name": "Disney Plus",
+      "provider_id": 337
+    },
+    {
+      "display_priorities": {
+        "CA": 18,
+        "US": 16
+      },
+      "display_priority": 18,
+      "logo_path": "/a1UIdq5BrkcAxnxcUhFsNbXnxeu.png",
+      "provider_name": "Peacock Premium",
+      "provider_id": 386
+    },
+    {
+      "display_priorities": {
+        "CA": 16,
+        "US": 14
+      },
+      "display_priority": 16,
+      "logo_path": "/4N4BMd0Mm0kHAmF7RZgL5lW3cwc.png",
+      "provider_name": "Paramount Plus Premium",
+      "provider_id": 2303
+    },
+    {
+      "display_priorities": {
+        "CA": 42,
+        "US": 40
+      },
+      "display_priority": 42,
+      "logo_path": "/amazon-prime-video.png",
+      "provider_name": "Amazon Prime Video",
+      "provider_id": 9
+    },
+    {
+      "display_priorities": {
+        "CA": 43,
+        "US": 41
+      },
+      "display_priority": 43,
+      "logo_path": "/apple-tv.png",
+      "provider_name": "Apple TV",
+      "provider_id": 350
+    },
+    {
+      "display_priorities": {
+        "CA": 44,
+        "US": 42
+      },
+      "display_priority": 44,
+      "logo_path": "/hbo-max.png",
+      "provider_name": "HBO Max",
+      "provider_id": 1899
+    },
+    {
+      "display_priorities": {
+        "CA": 45,
+        "US": 43
+      },
+      "display_priority": 45,
+      "logo_path": "/paramount-plus.png",
+      "provider_name": "Paramount Plus",
+      "provider_id": 531
+    },
+    {
+      "display_priorities": {
+        "CA": 46,
+        "US": 44
+      },
+      "display_priority": 46,
+      "logo_path": "/tubi-tv.png",
+      "provider_name": "Tubi TV",
+      "provider_id": 73
+    },
+    {
+      "display_priorities": {
+        "CA": 47,
+        "US": 45
+      },
+      "display_priority": 47,
+      "logo_path": "/pluto-tv.png",
+      "provider_name": "Pluto TV",
+      "provider_id": 300
+    },
+    {
+      "display_priorities": {
+        "CA": 48,
+        "US": 46
+      },
+      "display_priority": 48,
+      "logo_path": "/crunchyroll.png",
+      "provider_name": "Crunchyroll",
+      "provider_id": 283
+    },
+    {
+      "display_priorities": {
+        "CA": 49,
+        "US": 47
+      },
+      "display_priority": 49,
+      "logo_path": "/starz.png",
+      "provider_name": "Starz",
+      "provider_id": 43
+    },
+    {
+      "display_priorities": {
+        "CA": 50,
+        "US": 48
+      },
+      "display_priority": 50,
+      "logo_path": "/amcplus.png",
+      "provider_name": "AMC+",
+      "provider_id": 526
+    },
+    {
+      "display_priorities": {
+        "CA": 51,
+        "US": 49
+      },
+      "display_priority": 51,
+      "logo_path": "/fubotv.png",
+      "provider_name": "fuboTV",
+      "provider_id": 257
+    },
+    {
+      "display_priorities": {
+        "CA": 52,
+        "US": 50
+      },
+      "display_priority": 52,
+      "logo_path": "/shudder.png",
+      "provider_name": "Shudder",
+      "provider_id": 99
+    },
+    {
+      "display_priorities": {
+        "CA": 53,
+        "US": 51
+      },
+      "display_priority": 53,
+      "logo_path": "/the-roku-channel.png",
+      "provider_name": "The Roku Channel",
+      "provider_id": 207
+    },
+    {
+      "display_priorities": {
+        "CA": 54,
+        "US": 52
+      },
+      "display_priority": 54,
+      "logo_path": "/amazon-freevee.png",
+      "provider_name": "Amazon Freevee",
+      "provider_id": 613
+    },
+    {
+      "display_priorities": {
+        "CA": 55,
+        "US": 53
+      },
+      "display_priority": 55,
+      "logo_path": "/criterion-channel.png",
+      "provider_name": "Criterion Channel",
+      "provider_id": 258
+    }
+  ]
+}

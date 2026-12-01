@@ -25,6 +25,15 @@ Dev sign-in (development and test only) matches on email alone. It signs in as a
 as they are, or creates one. It never sets `google_id`, so a later real Google sign-in still
 claims that User by email. It adds a "Just Me" List if they aren't on one yet.
 
+### UserService
+- `belongs_to :user`
+- `provider_id` — a TMDB watch-provider ID, e.g. 15 for Hulu or 2 for the Apple TV Store
+
+"My services": the streaming and rental services someone uses, picked from TMDB's list of
+services in the US (their own first, then the 20 most popular, then "Show all"). Each person has each service at most once. It's a setting for one person,
+not a list, so two people on a list can see it differently. Service names and logos aren't
+stored; they come from TMDB when the "My services" page is shown.
+
 ### ListMembership
 - `belongs_to :user`
 - `belongs_to :list`
@@ -168,6 +177,22 @@ has been watched before (a prior, now-`watched` `ListEntry`) and is being watche
 ### Movies
 A movie's Title has exactly one `Episode`, so the first `Viewing` recorded against a movie's
 `ListEntry` is always also the last — it goes straight from `not_started` to `watched`.
+
+### On my services
+Once someone has picked their services, a list shows them only its titles they can watch on one
+of those services, unless they choose "Anywhere". They pick how far they'll go:
+
+- **On my services** (the default): to stream, rent, or buy
+- **Stream on my services**: to stream (including free and with ads), not to rent or buy
+- **Stream or rent on my services**: to stream or rent, not only to buy
+
+Where a title can be watched isn't stored (it changes too often), so it's looked up from TMDB's
+watch providers and cached, once per movie or show (`ServiceFilter`). Titles that aren't from
+TMDB are never on anyone's services. Titles that aren't out yet always stay, since no service has
+them yet and they'd otherwise vanish until release day. Under the list, a line says how many
+titles the filter hid, with "Show everything". If TMDB can't be reached, the list shows everything and
+says so, rather than hide what it couldn't check. Someone with no services picked sees the whole
+list, with a nudge to pick some.
 
 ### Cancelling
 A member can cancel an active `ListEntry`, setting `cancelled_at` and an optional `cancel_note`.

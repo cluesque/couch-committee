@@ -44,6 +44,15 @@
   object-fit: cover;
 }
 
+// "Show all services" has nothing left to do once they're showing.
+.show-all-services[aria-expanded="true"] { display: none; }
+
+// One of my services, on a title's where to watch.
+.provider-mine {
+  outline: 2px solid var(--bs-success);
+  outline-offset: 1px;
+}
+
 .welcome-step-number {
   width: 2rem;
   height: 2rem;

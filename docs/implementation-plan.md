@@ -215,6 +215,20 @@ lists directly. One PR, built in these steps, with the suite green after each:
   page, every existing list keeps its people and history after the migration, and nothing in the
   app mentions groups.
 
+## Phase 18 — My services
+- A "My services" page (from the account menu) lists the streaming and rental services in the
+  US, from TMDB, with logos. Each person ticks the ones they use. It's per person, not per list.
+  TMDB lists hundreds, which was intimidating, so the page shows mine, then the 20 most popular,
+  with "Show all services" (a Bootstrap collapse) for the rest.
+- A list shows just what's on my services by default, once I've picked some. A second menu
+  switches between "On my services" (stream, rent, or buy), "Stream on my services", "Stream or
+  rent on my services", and "Anywhere". It works alongside the Showing menu. Titles not out yet
+  always show, and a line under the list says how many the filter hid, with "Show everything".
+- A title's where to watch outlines my services.
+- If TMDB can't be reached, the list shows everything and says so.
+- **Done when**: someone picks services and their list narrows to match, each way of filtering
+  is covered by tests, and a TMDB outage hides nothing.
+
 ## Explicitly deferred (per requirements doc + this conversation)
 - User avatars.
 - Recording who recommended a title. The reason is covered by `ListEntry#recommendation` (added

@@ -33,6 +33,15 @@ class Titles::WatchProvidersControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='https://www.justwatch.com/']", text: "JustWatch"
   end
 
+  test "my services stand out" do
+    @user.update_service_ids([ 191 ])
+
+    get title_watch_providers_path(@arrival)
+
+    assert_select "img.provider-logo.provider-mine[alt=?]", "Kanopy (one of my services)"
+    assert_select "img.provider-mine", count: 1
+  end
+
   test "a title available nowhere says so quietly" do
     nowhere = create(:movie, tmdb_id: 1)
 

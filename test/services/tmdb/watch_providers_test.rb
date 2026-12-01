@@ -22,6 +22,28 @@ class Tmdb::WatchProvidersTest < ActiveSupport::TestCase
     assert_equal "https://www.themoviedb.org/movie/329865-arrival/watch?locale=US", providers.link
   end
 
+  test "whether it's on someone's services, streaming, streaming or renting, or any way at all" do
+    arrival = watch_providers(build(:movie, tmdb_id: 329865))
+    paramount, apple, amazon = 2303, 2, 10
+
+    assert_equal paramount, arrival.stream.first.id
+    assert arrival.on?([ paramount ], way: "stream")
+    assert_not arrival.on?([ apple ], way: "stream")
+    assert arrival.on?([ apple ], way: "stream_or_rent")
+    assert arrival.on?([ apple ])
+    assert arrival.on?([ amazon ], way: "any")
+    assert_not arrival.on?([ 8 ])
+    assert_not arrival.on?([])
+  end
+
+  test "a title only for sale isn't on your services unless buying counts" do
+    providers = Tmdb::WatchProviders.new({ "buy" => [ { "provider_id" => 2, "provider_name" => "Apple TV Store" } ] })
+
+    assert_not providers.on?([ 2 ], way: "stream")
+    assert_not providers.on?([ 2 ], way: "stream_or_rent")
+    assert providers.on?([ 2 ], way: "any")
+  end
+
   test "a season uses its show's options" do
     providers = watch_providers(build(:season, tmdb_id: 136315, season: 2))
 

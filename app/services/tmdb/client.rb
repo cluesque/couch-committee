@@ -30,6 +30,11 @@ module Tmdb
       get("#{kind == "series" ? "tv" : "movie"}/#{id}/watch/providers")["results"]
     end
 
+    # Every service with movies (or, for "series", TV) to stream, rent, or buy in the country.
+    def services(kind, country)
+      get("watch/providers/#{kind == "series" ? "tv" : "movie"}", watch_region: country)["results"]
+    end
+
     private
       def get(path, **params)
         response = connection.get(path, params)
