@@ -76,4 +76,10 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     error = assert_raises(Tmdb::Error) { @client.search("arrival") }
     assert_match(/Couldn't reach TMDB/, error.message)
   end
+
+  test "every service in a country, for movies and for TV" do
+    assert_includes @client.services("movie", "US").map { |service| service["provider_name"] }, "Kanopy"
+    assert_includes @client.services("series", "US").map { |service| service["provider_name"] }, "Hulu"
+    assert_equal "US", FakeTmdb.last_request.params["watch_region"]
+  end
 end

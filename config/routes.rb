@@ -17,6 +17,8 @@ Rails.application.routes.draw do
 
   resource :welcome, only: %i[ show update ]
   resources :viewings, only: :index
+  # "My services": the streaming and rental services I use.
+  resource :services, only: %i[ show update ]
 
   resources :lists, only: %i[ index show new create edit update destroy ] do
     scope module: :lists do

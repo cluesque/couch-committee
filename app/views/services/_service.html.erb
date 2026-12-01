@@ -1,0 +1,12 @@
+<%# One service to tick on My services. `selected` says whether it's already one of mine. %>
+<li class="list-group-item">
+  <%= label_tag "service_#{service.id}", class: "d-flex align-items-center gap-2 mb-0 w-100" do %>
+    <%= check_box_tag "service_ids[]", service.id, selected, id: "service_#{service.id}",
+          class: "form-check-input m-0 flex-shrink-0" %>
+    <% if service.logo_path.present? %>
+      <%= image_tag Tmdb.image_url(service.logo_path, "w92"), alt: "", width: 32, height: 32,
+            loading: "lazy", class: "provider-logo rounded" %>
+    <% end %>
+    <span><%= service.name %></span>
+  <% end %>
+</li>

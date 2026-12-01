@@ -1,0 +1,56 @@
+<% content_for :title, "My services · Couch Committee" %>
+
+<%= back_link return_to_path ? "Back" : "Home", return_to_path || root_path %>
+<h1 class="h3 mb-1">My services</h1>
+<p class="text-body-secondary">
+  Tick the services you use. Your lists then show just what you can watch on them.
+  This is just for you, not everyone on your lists.
+</p>
+
+<% if @services.nil? %>
+  <p class="text-body-secondary">Couldn't load the services just now. Please try again in a bit.</p>
+<% else %>
+  <%# Mine first, then the most popular of the rest, with the long tail tucked away until asked for. %>
+  <% mine, others = @services.partition { |service| service.id.in?(@selected_ids) } %>
+  <% popular, more = others.first(ServicesController::POPULAR), others.drop(ServicesController::POPULAR) %>
+  <%= form_with url: services_path, method: :patch, class: "mb-3" do |form| %>
+    <%= hidden_field_tag :return_to, return_to_path, id: nil if return_to_path %>
+    <%# Sent even with every box unticked, so taking off the last service works. %>
+    <%= hidden_field_tag "service_ids[]", "", id: nil %>
+
+    <% if mine.any? %>
+      <h2 class="h6 mt-3 mb-2">Yours</h2>
+      <ul class="list-group mb-2">
+        <%= render partial: "service", collection: mine, locals: { selected: true } %>
+      </ul>
+    <% end %>
+
+    <% if popular.any? %>
+      <h2 class="h6 mt-3 mb-2">Popular in the <%= Tmdb::WatchProviders::COUNTRY %></h2>
+      <ul class="list-group mb-2">
+        <%= render partial: "service", collection: popular, locals: { selected: false } %>
+      </ul>
+    <% end %>
+
+    <% if more.any? %>
+      <%# A Bootstrap collapse: the button hides itself once the rest are showing. %>
+      <button type="button" class="btn btn-link px-0 show-all-services" data-bs-toggle="collapse"
+              data-bs-target="#more_services" aria-expanded="false" aria-controls="more_services">
+        Show all services (<%= more.size %> more)
+      </button>
+      <div class="collapse" id="more_services">
+        <h2 class="h6 mt-3 mb-2">More services</h2>
+        <ul class="list-group mb-2">
+          <%= render partial: "service", collection: more, locals: { selected: false } %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="sticky-bottom bg-body py-2">
+      <%= form.submit "Save", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+  <p class="small text-body-secondary">
+    Data from <%= link_to "JustWatch", "https://www.justwatch.com/", target: "_blank", rel: "noopener" %>
+  </p>
+<% end %>

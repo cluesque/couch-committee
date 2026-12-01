@@ -1,4 +1,5 @@
-<%# Where to watch `title`; `providers` is nil when TMDB couldn't be reached. %>
+<%# Where to watch `title`; `providers` is nil when TMDB couldn't be reached. My services stand out. %>
+<% mine = Current.user.service_ids %>
 <h2 class="h6 mb-2">Where to watch<%= " #{title.name}" if title.series? %></h2>
 
 <% if providers.nil? %>
@@ -11,11 +12,13 @@
         <dt class="small text-body-secondary fw-normal pt-1 flex-shrink-0" style="width: 3.25rem"><%= label %></dt>
         <dd class="mb-0 d-flex flex-wrap gap-1">
           <% services.each do |provider| %>
+            <% name = provider.id.in?(mine) ? "#{provider.name} (one of my services)" : provider.name %>
             <% if provider.logo_path.present? %>
-              <%= image_tag Tmdb.image_url(provider.logo_path, "w92"), alt: provider.name, title: provider.name,
-                    width: 32, height: 32, loading: "lazy", class: "provider-logo rounded" %>
+              <%= image_tag Tmdb.image_url(provider.logo_path, "w92"), alt: name, title: name,
+                    width: 32, height: 32, loading: "lazy",
+                    class: [ "provider-logo rounded", { "provider-mine": provider.id.in?(mine) } ] %>
             <% else %>
-              <span class="badge text-bg-light"><%= provider.name %></span>
+              <span class="badge <%= provider.id.in?(mine) ? "text-bg-success" : "text-bg-light" %>" title="<%= name %>"><%= provider.name %></span>
             <% end %>
           <% end %>
         </dd>

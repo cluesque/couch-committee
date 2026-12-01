@@ -4,6 +4,8 @@ class User < ApplicationRecord
   # Deleted lists are hidden everywhere, except to bring one back.
   has_many :lists, -> { kept }, through: :list_memberships
   has_many :deleted_lists, -> { deleted }, through: :list_memberships, source: :list
+  # The streaming and rental services they use, by TMDB provider ID ("My services").
+  has_many :user_services, dependent: :delete_all
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
@@ -36,6 +38,19 @@ class User < ApplicationRecord
   # Everyone starts with a list of their own, on first sign-in.
   def create_just_me_list
     List.create!(name: List::JUST_ME).tap { |list| list.list_memberships.create!(user: self) }
+  end
+
+  def service_ids
+    user_services.pluck(:provider_id)
+  end
+
+  # Replaces their services with exactly these TMDB provider IDs.
+  def update_service_ids(ids)
+    ids = ids.map(&:to_i).select(&:positive?).uniq
+    transaction do
+      user_services.where.not(provider_id: ids).delete_all
+      (ids - service_ids).each { |id| user_services.create!(provider_id: id) }
+    end
   end
 
   def first_name

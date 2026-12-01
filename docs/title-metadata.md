@@ -59,6 +59,8 @@ data from Gracenote (Nielsen) or TiVo instead. That's priced for companies, not 
     `air_date`, `overview`, `still_path`, `runtime`)
   - `GET /3/movie/{id}/watch/providers`, `GET /3/tv/{id}/watch/providers`: streaming, rent, and
     buy options per country, credited to JustWatch
+  - `GET /3/watch/providers/movie?watch_region=US`, `GET /3/watch/providers/tv?watch_region=US`:
+    every service in a country, for "My services"
   - `GET /3/configuration`: the image base URL and sizes
 - **Images** are paths like `/abc123.jpg`, served from `https://image.tmdb.org/t/p/{size}{path}`
   (e.g. `w185`). Linking to them directly is the normal way to use them.
@@ -96,6 +98,12 @@ page (`/movie/{id}`, or `/tv/{id}/season/{n}`).
 
 **Fetched live, cached for a few hours**: where to watch (streaming, rent, or buy, for one
 country), credited to JustWatch.
+
+**My services** (Phase 18): each person picks the services they use from TMDB's list of every
+service in the country (`/watch/providers/movie` and `/watch/providers/tv`, merged and cached for
+a day by `Tmdb::Services`). Only the provider IDs are stored, on `UserService`. Lists then show
+just what's on those services, using the same live where-to-watch data, and a title's where to
+watch outlines my services. See "On my services" in `docs/data-model.md`.
 
 **Not kept for now**: the rest of the cast, crew, trailers, vote averages, taglines. The TMDB link covers
 them for anyone curious.

@@ -189,6 +189,97 @@ class ListsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".dropdown-toggle", count: 0
   end
 
+  test "with services picked, a list shows just what's on them by default" do
+    list = services_list
+    @user.update_service_ids([ 2 ]) # Apple TV Store: rents and sells Arrival
+
+    get list_path(list)
+
+    assert_equal [ "Arrival" ], css_select("ol > li .fw-medium").map(&:text)
+    assert_select ".services-filter .dropdown-toggle", text: "On my services"
+    assert_select "p.hidden-by-services", text: /2 more on this list aren't on your services\.\s+Show everything/
+    assert_select "p.hidden-by-services a[href=?]", list_path(list, services: "all")
+    assert_select ".services-filter .dropdown-item.active", text: "On my services"
+    assert_select ".services-filter .dropdown-item", text: "Stream or rent on my services"
+    assert_select ".services-filter a[href=?]", services_path(return_to: list_path(list)), text: "Change my services"
+    assert_equal [ "Movies and series 1", "Movies 1", "Series 0" ],
+      css_select("main .dropdown:not(.services-filter) .dropdown-item").map { |item| item.text.squish }
+  end
+
+  test "a list can show just what streams on my services, or streams or rents" do
+    list = services_list
+    @user.update_service_ids([ 2, 15 ]) # Apple TV Store, and Hulu, which streams The Bear
+
+    get list_path(list, services: "stream")
+    assert_equal [ "The Bear" ], css_select("ol > li .fw-medium").map(&:text)
+    assert_select ".services-filter .dropdown-toggle", text: "Stream on my services"
+
+    get list_path(list, services: "stream_or_rent")
+    assert_equal [ "Arrival", "The Bear" ], css_select("ol > li .fw-medium").map(&:text)
+
+    get list_path(list, services: "all")
+    assert_equal [ "Arrival", "The Bear", "Nowhere" ], css_select("ol > li .fw-medium").map(&:text)
+    assert_select ".services-filter .dropdown-toggle", text: "Anywhere"
+    assert_select "p.hidden-by-services", count: 0
+  end
+
+  test "the services and Showing filters keep each other" do
+    list = services_list
+    @user.update_service_ids([ 2, 15 ])
+
+    get list_path(list, services: "stream", kind: "series")
+
+    assert_equal [ "The Bear" ], css_select("ol > li .fw-medium").map(&:text)
+    assert_select ".services-filter a[href=?]", list_path(list, kind: "series", services: "all")
+    assert_select "main .dropdown-item[href=?]", list_path(list, kind: "movie", services: "stream")
+  end
+
+  test "titles not out yet stay on a list filtered to my services" do
+    list = services_list
+    soon = create(:movie, name: "Soon", tmdb_id: 2)
+    soon.episodes.first.update!(available_on: 1.month.from_now.to_date)
+    list.add(soon)
+    @user.update_service_ids([ 2 ])
+
+    get list_path(list)
+
+    assert_equal [ "Arrival", "Soon" ], css_select("ol > li .fw-medium").map(&:text)
+  end
+
+  test "when nothing is on my services, the list says so and offers everything" do
+    list = services_list
+    @user.update_service_ids([ 8 ]) # Netflix
+
+    get list_path(list)
+
+    assert_select "ol", count: 0
+    assert_select "p", text: /Nothing on this list is on your services right now\.\s+Show everything/
+    assert_select "a[href=?]", list_path(list, services: "all"), text: "Show everything"
+  end
+
+  test "without services picked, a list shows everything and offers to pick some" do
+    list = services_list
+
+    get list_path(list)
+
+    assert_select "ol > li", count: 3
+    assert_select ".services-filter", count: 0
+    assert_select "a[href=?]", services_path(return_to: list_path(list)), text: "Pick your services"
+  end
+
+  test "when TMDB can't be reached, a list shows everything and says why" do
+    list = services_list
+    @user.update_service_ids([ 2 ])
+    FakeTmdb.unreachable = true
+
+    get list_path(list)
+
+    assert_select "ol > li", count: 3
+    assert_select "p", text: "Couldn't check where to watch just now, so this shows everything."
+  ensure
+    FakeTmdb.unreachable = false
+  end
+
   test "editing a list" do
     list = create(:list, members: [ @user ], name: "Movie night")
 
@@ -358,4 +449,13 @@ class ListsControllerTest < ActionDispatch::IntegrationTest
     patch list_path(others), params: { list: { name: "Mine now" } }
     assert_response :not_found
   end
+
+  private
+    def services_list
+      create(:list, members: [ @user ]).tap do |list|
+        list.add(create(:movie, name: "Arrival", tmdb_id: 329865))
+        list.add(create(:season, name: "The Bear", tmdb_id: 136315))
+        list.add(create(:movie, name: "Nowhere", tmdb_id: 1))
+      end
+    end
 end
