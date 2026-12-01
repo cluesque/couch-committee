@@ -33,6 +33,11 @@ bin/setup
 
 This installs gems, prepares the database, and starts the dev server (`bin/dev`).
 
+For a Superconductor live preview, set the project's startup command to
+`cd /workspace/couch-committee && bin/preview`. It does the same as `bin/setup`, but listens on
+every address so the preview proxy can reach it. When `AGENT_WEB_HOST` is set,
+development also accepts that hostname and allows the app to be shown in the preview's iframe.
+
 ### Google sign-in credentials
 
 Signing in for real needs a Google OAuth client. Tests don't (they fake Google), and neither does

@@ -76,4 +76,11 @@ Rails.application.configure do
   # Show "Dev sign-in" on the sign-in page: sign in as any email, no Google needed.
   # Never set this in production, where it would let anyone sign in as anyone.
   config.x.dev_sign_in = true
+
+  # Superconductor's live preview reaches the app at its own hostname and shows it in an iframe on
+  # superconductor.com. Let that host in, and allow the embedding, but only when previewing.
+  if ENV["AGENT_WEB_HOST"].present?
+    config.hosts << ENV["AGENT_WEB_HOST"]
+    config.action_dispatch.default_headers.delete("X-Frame-Options")
+  end
 end

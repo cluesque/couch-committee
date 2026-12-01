@@ -47,6 +47,7 @@ add gems, frameworks, or JavaScript unless they're clearly needed, and say why w
 ```bash
 bin/setup                  # install gems, prepare the DB, start bin/dev (--skip-server to not start it)
 bin/dev                    # Rails server on :3000 plus the Sass watcher (Procfile.dev)
+bin/preview                # bin/setup, then bin/dev listening on 0.0.0.0, for Superconductor previews
 bin/rails test             # unit, model, service, controller, integration tests
 bin/rails test test/models/list_entry_test.rb:42   # a single file or test
 bin/rails test:system      # system tests; needs Chromium (set BROWSER_PATH if it's not on PATH)
