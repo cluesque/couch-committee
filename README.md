@@ -6,6 +6,8 @@ Couch Committee helps a household (or any small group) agree on what to watch ne
 movies and show seasons to a shared list, reorder them, and check things off as you watch
 them together — no more scrolling every streaming app arguing about it.
 
+Sign up at [couch-committee.com](https://www.couch-committee.com/welcome)
+
 ## Status
 
 Every phase of [`docs/implementation-plan.md`](docs/implementation-plan.md) is done: shared
@@ -65,6 +67,13 @@ tmdb:
 ```
 
 Production reads it from the same credentials file, so it needs no extra Fly secret.
+
+## Public website
+
+`marketing-site/` is a small site that advertises the app, for [thecouchcommittee.com(https://thecouchcommittee.com)]. It's plain HTML,
+CSS, and JavaScript with no build step: upload the folder's contents to any static host. It isn't
+part of the Rails app. Its "Start a list" and "Sign in" links go to the app on Fly, so change
+them in both pages if the app moves.
 
 ## Deploying to Fly.io
 
