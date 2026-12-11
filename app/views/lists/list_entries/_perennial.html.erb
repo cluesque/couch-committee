@@ -1,0 +1,21 @@
+<%# Whether the entry comes back to the list every year, and the button to change that. A removed
+    entry, or one that's been added again since, has nothing to change. %>
+<% if !entry.cancelled? && entry.latest? %>
+  <div class="d-flex flex-wrap align-items-center column-gap-2 mb-3 small perennial">
+    <% if entry.perennial? %>
+      <span class="badge bg-info-subtle text-info-emphasis">Perennial</span>
+      <span>
+        <% if entry.returns_on %>
+          Back on <%= entry.list.name %> around <%= l entry.returns_on, format: :month %>.
+        <% else %>
+          Once it's watched, it comes back to <%= entry.list.name %> the next year.
+        <% end %>
+      </span>
+      <%= button_to "Stop it coming back", list_list_entry_perennial_path(entry.list_id, entry), method: :delete,
+            form_class: "d-inline", class: "btn btn-link btn-sm p-0 align-baseline" %>
+    <% else %>
+      <%= button_to "Bring it back every year", list_list_entry_perennial_path(entry.list_id, entry),
+            form_class: "d-inline", class: "btn btn-link btn-sm p-0 align-baseline" %>
+    <% end %>
+  </div>
+<% end %>

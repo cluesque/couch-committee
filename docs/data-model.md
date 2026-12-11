@@ -104,6 +104,8 @@ and UI all became "list".
 - `cancel_note`
 - `recommendation` — optional string (up to 500 characters): why it's on the list, entered in the
   dialog that confirms an "Add", or later from the entry's page
+- `perennial` — boolean, default false: once watched, it comes back to the list the next year (see
+  "Perennials" below)
 
 A `ListEntry` represents one occurrence of a Title being listed in a List, and one watch-through
 ("cycle") of it. It persists indefinitely — it is never deleted — so the historical view can show
@@ -127,7 +129,8 @@ The list view can be filtered to one tag.
 - `belongs_to :list_entry`
 - `belongs_to :tag` — one of the entry's List's tags
 
-An entry can have several tags, each once. A rewatch (a fresh `ListEntry`) starts with none.
+An entry can have several tags, each once. A rewatch (a fresh `ListEntry`) starts with none,
+except when a perennial comes back on its own (see "Perennials").
 
 ### Viewing
 - `date`
@@ -200,3 +203,25 @@ This is distinct from `watched` — cancelling means "we decided not to watch th
 resolved by being watched elsewhere." Cancelled entries remain visible, with their note, in the
 historical view. The app calls this "Remove from list" (and shows "Removed"); the code keeps
 the name cancel.
+
+### Perennials
+Some titles belong on a list every year, like the Christmas movies on a "Christmas" list. Anyone
+on the list can mark an entry perennial from its page ("Bring it back every year"), or stop that
+("Stop it coming back"). The page shows a "Perennial" badge, as does the entry's row on the list.
+
+A watched perennial rests, then comes back `ListEntry::RETURNS_AFTER` (10 months) after its last
+viewing, so a movie watched in late December is back by late October. Coming back is a rewatch: a
+fresh `not_started` entry for the same title, at the end of the list, also perennial, keeping the
+old entry's recommendation and tags. The old entry stays in the history as it was. While it rests,
+the list shows it under "Coming back" with the month it returns.
+
+Only the latest entry for a title on a list counts (`List#resting_perennials`). So a perennial
+that's added again early ("Add to list again") doesn't also come back on its own, and the new entry
+stays perennial. Removing a perennial ("Remove from list") stops it coming back; adding it again
+later starts it as an ordinary entry.
+
+There are no background jobs, so the return happens when someone next opens Home, the list, or
+one of its entries (`PerennialReturner`, called from `ListsController#index` and `#show`, and
+`Lists::ListEntriesController#show`). The partial unique index on active
+entries keeps two people opening the list at once from bringing it back twice.
+

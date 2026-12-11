@@ -16,6 +16,7 @@ class ListsController < ApplicationController
     return redirect_to welcome_path unless Current.user.welcomed_at
 
     @lists = Current.user.lists.includes(:users).order(:name)
+    @lists.each { |list| PerennialReturner.call(list) }
     @lists_with_entries = ListEntry.where(list: @lists).distinct.pluck(:list_id)
   end
 
@@ -23,6 +24,7 @@ class ListsController < ApplicationController
   # optionally just the movies, or just the series (`kind`), or just what has one of the list's tags
   # (`tag`). @filters holds the choices made, for links that change one and keep the rest.
   def show
+    PerennialReturner.call(@list)
     entries = @list.list_entries.active.includes(:viewings, :tags, title: :episodes).order(:sequence).to_a
     @active_count = entries.size
     @service_ids = Current.user.service_ids
@@ -47,6 +49,7 @@ class ListsController < ApplicationController
     else
       entries
     end
+    @resting = @list.resting_perennials unless @kind || @tag
   end
 
   def new

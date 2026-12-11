@@ -184,6 +184,35 @@ class ListEntryTest < ActiveSupport::TestCase
     assert_not entry.upcoming?
   end
 
+  test "entries aren't perennial unless marked" do
+    assert_not create(:list_entry).perennial?
+  end
+
+  test "a watched perennial returns ten months after its last viewing" do
+    entry = create(:list_entry, perennial: true, state: :watched)
+    view(entry, entry.title.episodes.first, on: Date.new(2026, 12, 20))
+
+    assert_equal Date.new(2027, 10, 20), entry.returns_on
+  end
+
+  test "an unwatched perennial, or a watched entry that isn't perennial, has no return date" do
+    assert_nil create(:list_entry, perennial: true).returns_on
+
+    entry = create(:list_entry, state: :watched)
+    view(entry, entry.title.episodes.first)
+    assert_nil entry.returns_on
+  end
+
+  test "an entry is the latest until the title is added to its list again" do
+    list = create(:list)
+    entry = list.add(create(:movie))
+    entry.cancel
+    assert entry.latest?
+
+    list.add(entry.title)
+    assert_not entry.latest?
+  end
+
   private
     def view(entry, episode, on: Date.new(2026, 10, 14))
       create(:viewing, list_entry: entry, episode: episode, date: on)

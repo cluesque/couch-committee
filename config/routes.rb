@@ -35,6 +35,7 @@ Rails.application.routes.draw do
           resource :cancellation, only: %i[ new create ]
           resource :recommendation, only: %i[ edit update ]
           resource :tags, only: %i[ edit update ]
+          resource :perennial, only: %i[ create destroy ]
         end
       end
     end
