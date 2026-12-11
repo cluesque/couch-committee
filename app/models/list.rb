@@ -31,9 +31,18 @@ class List < ApplicationRecord
     end
   end
 
-  # Returns the new entry, unsaved with errors if the title is already active here.
+  # Returns the new entry, unsaved with errors if the title is already active here. Adding a watched
+  # perennial again before it comes back on its own keeps it perennial.
   def add(title, recommendation: nil)
-    list_entries.create(title: title, recommendation: recommendation, sequence: list_entries.maximum(:sequence).to_i + 1)
+    list_entries.create(title: title, recommendation: recommendation, perennial: perennial_again?(title),
+      sequence: list_entries.maximum(:sequence).to_i + 1)
+  end
+
+  # Watched perennials waiting to come back, soonest first. Only the latest entry for each title
+  # counts: one that's been added again, or removed since, isn't waiting.
+  def resting_perennials
+    latest_ids = list_entries.group(:title_id).maximum(:id).values
+    list_entries.watched.where(perennial: true, id: latest_ids).includes(:title, :tags, :viewings).sort_by(&:returns_on)
   end
 
   # Every viewing on this list, whether or not its entry is finished, plus each cancelled entry,
@@ -63,4 +72,11 @@ class List < ApplicationRecord
       arranged.each.with_index(1) { |entry, sequence| entry.update!(sequence: sequence) unless entry.sequence == sequence }
     end
   end
+
+  private
+    # Whether the title's latest entry here is a watched perennial, waiting to come back.
+    def perennial_again?(title)
+      latest = list_entries.where(title: title).order(:id).last
+      latest.present? && latest.perennial? && latest.watched?
+    end
 end

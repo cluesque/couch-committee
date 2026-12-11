@@ -17,6 +17,8 @@
         <span class="badge text-bg-warning text-nowrap">
           Coming <%= l list_entry.next_episode.available_on, format: :short %>
         </span>
+      <% elsif list_entry.perennial? %>
+        <span class="badge bg-info-subtle text-info-emphasis text-nowrap">Perennial</span>
       <% end %>
     </div>
 

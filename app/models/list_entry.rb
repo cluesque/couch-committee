@@ -1,5 +1,8 @@
 class ListEntry < ApplicationRecord
   ACTIVE_STATES = %w[ not_started in_progress ].freeze
+  # How long a watched perennial rests before it's back on the list: "next year", give or take, so
+  # a Christmas movie watched in December is back in time for the next season.
+  RETURNS_AFTER = 10.months
 
   belongs_to :list
   belongs_to :title
@@ -46,6 +49,16 @@ class ListEntry < ApplicationRecord
     elsif remaining_episodes.empty? then "watched"
     else "in_progress"
     end
+  end
+
+  # When a watched perennial comes back to its list (see PerennialReturner).
+  def returns_on
+    last_viewed_on + RETURNS_AFTER if perennial? && watched? && last_viewed_on
+  end
+
+  # No later entry for this title on this list, so this is the one that counts for coming back.
+  def latest?
+    !list.list_entries.where(title_id: title_id).where(id: (id + 1)..).exists?
   end
 
   def next_episode

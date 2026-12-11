@@ -80,6 +80,40 @@ class ListsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hint", text: /All caught up\. Find the next movie or show to put on the list\./
   end
 
+  test "a watched perennial waits under Coming back, then returns to the list when it's due" do
+    list = create(:list, members: [ @user ])
+    entry = list.add(create(:movie, name: "Elf"))
+    entry.update!(perennial: true)
+    WatchRecorder.call(entry, episode: entry.title.episodes.first, date: Date.new(2026, 12, 20))
+
+    get list_path(list)
+    assert_select "ol li", count: 0
+    assert_select ".coming-back li", text: /Elf\s+October 2027/
+
+    travel_to Date.new(2027, 10, 20) do
+      get list_path(list)
+    end
+    assert_select "ol li", text: /Elf\s+Perennial/
+    assert_select ".coming-back", count: 0
+    assert_equal 2, list.list_entries.count
+  end
+
+  test "opening home brings back due perennials on every list I'm on" do
+    christmas, halloween = create_list(:list, 2, members: [ @user ])
+    [ christmas, halloween ].each do |list|
+      entry = list.add(create(:movie))
+      entry.update!(perennial: true)
+      WatchRecorder.call(entry, episode: entry.title.episodes.first, date: Date.new(2026, 12, 20))
+    end
+
+    travel_to Date.new(2027, 10, 20) do
+      get root_path
+    end
+
+    assert_equal 1, christmas.list_entries.active.count
+    assert_equal 1, halloween.list_entries.active.count
+  end
+
   test "home explains what to do when I'm on no lists" do
     get root_path
 

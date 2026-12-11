@@ -10,6 +10,9 @@
         data: { turbo_frame: "_top" }, class: "card card-body" do |form| %>
     <p class="mb-2">
       It comes off <%= @list.name %> and moves to the list's history, along with your note.
+      <% if @list_entry.perennial? %>
+        It's perennial, so this also stops it coming back every year.
+      <% end %>
     </p>
     <div class="mb-3">
       <%= form.label :note, "Why? (optional)", class: "form-label" %>

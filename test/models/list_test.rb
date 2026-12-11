@@ -181,6 +181,41 @@ class ListTest < ActiveSupport::TestCase
     assert_equal [ "User is already on this list" ], error.record.errors.full_messages
   end
 
+  test "adding a watched perennial again keeps it perennial" do
+    list = create(:list)
+    elf = create(:movie)
+    entry = list.add(elf)
+    entry.update!(perennial: true)
+    watch list, elf.episodes.first, on: Date.new(2026, 12, 20)
+
+    assert list.add(elf).perennial?
+  end
+
+  test "adding a title again after removing a perennial starts it as an ordinary entry" do
+    list = create(:list)
+    elf = create(:movie)
+    entry = list.add(elf)
+    entry.update!(perennial: true)
+    entry.cancel
+
+    assert_not list.add(elf).perennial?
+  end
+
+  test "resting_perennials are the latest watched perennial for each title, soonest back first" do
+    list = create(:list)
+    elf, klaus, home_alone, scrooged = create_list(:movie, 4)
+    [ [ elf, Date.new(2026, 12, 20) ], [ klaus, Date.new(2026, 12, 1) ], [ home_alone, Date.new(2026, 12, 5) ],
+      [ scrooged, Date.new(2026, 12, 6) ] ].each do |title, date|
+      list.add(title).update!(perennial: true)
+      watch list, title.episodes.first, on: date
+    end
+    list.add(home_alone)
+    list.add(scrooged).cancel
+
+    assert_equal [ klaus, elf ], list.resting_perennials.map(&:title)
+    assert_equal Date.new(2027, 10, 1), list.resting_perennials.first.returns_on
+  end
+
   private
     def watch(list, episode, on:)
       WatchRecorder.call(list.list_entries.active.find_by!(title: episode.title), episode: episode, date: on)

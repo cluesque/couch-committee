@@ -49,6 +49,16 @@ class Lists::ListEntries::ViewingsControllerTest < ActionDispatch::IntegrationTe
     assert_equal [ Date.new(2026, 10, 12) ], @entry.viewings.map(&:date)
   end
 
+  test "finishing a perennial says when it's back" do
+    @entry.update!(perennial: true)
+    record @season.episodes.first
+    record @season.episodes.second
+    record @season.episodes.third, on: "2026-12-20"
+
+    assert_equal "Watched #{@season.episodes.third.full_name}. Finished The Bear: Season 3. " \
+      "It'll be back on Movie night around October 2027.", flash[:notice]
+  end
+
   test "recording the last episode finishes the season and takes it off the list" do
     record @season.episodes.first
     record @season.episodes.second

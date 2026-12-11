@@ -42,6 +42,8 @@ class Lists::ListEntries::ViewingsController < ApplicationController
 
     def watched_notice(episode)
       title = @list_entry.title
-      [ "Watched #{episode.full_name}.", ("Finished #{title.full_name}." if @list_entry.watched? && !title.movie?) ].compact.join(" ")
+      [ "Watched #{episode.full_name}.",
+        ("Finished #{title.full_name}." if @list_entry.watched? && !title.movie?),
+        ("It'll be back on #{@list.name} around #{I18n.l(@list_entry.returns_on, format: :month)}." if @list_entry.returns_on) ].compact.join(" ")
     end
 end

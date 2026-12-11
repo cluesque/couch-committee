@@ -9,6 +9,8 @@ over extra gems/frameworks wherever plain Rails is enough.
 
 - **Rails 8.x**, Propshaft (default asset pipeline), Solid Queue/Solid Cache *not* installed for now
   — no background jobs or app-level caching are needed yet (no email sending, no async work).
+  Perennial entries, which come back to a list on a date, do so when Home, the list, or one of its entries is next opened
+  (`PerennialReturner`) rather than from a scheduled job.
 - **Hotwire**: Turbo (Drive/Frames/Streams) + Stimulus, `importmap-rails` for JS (no Node/webpack
   toolchain needed).
 - **Styling: Bootstrap 5**, compiled via `dartsass-rails` (standalone Sass binary, no Node

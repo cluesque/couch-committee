@@ -120,3 +120,15 @@
     </p>
   <% end %>
 <% end %>
+
+<% if @resting&.any? %>
+  <h2 class="h6 text-body-secondary mt-4">Coming back</h2>
+  <ul class="list-group list-group-flush mb-3 coming-back">
+    <% @resting.each do |entry| %>
+      <li class="list-group-item px-0 d-flex justify-content-between align-items-baseline gap-2">
+        <%= link_to entry.title.full_name, list_list_entry_path(@list, entry), class: "text-reset" %>
+        <small class="text-body-secondary text-nowrap"><%= l entry.returns_on, format: :month %></small>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
