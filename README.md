@@ -35,8 +35,27 @@ This installs gems, prepares the database, and starts the dev server (`bin/dev`)
 
 For a Superconductor live preview, set the project's startup command to
 `cd /workspace/couch-committee && bin/preview`. It does the same as `bin/setup`, but listens on
-every address so the preview proxy can reach it. When `AGENT_WEB_HOST` is set,
+every address so the preview proxy can reach it, and it loads the sample data below every time,
+even into an existing database. When `AGENT_WEB_HOST` is set,
 development also accepts that hostname and allows the app to be shown in the preview's iframe.
+
+### Sample data
+
+A new development database comes with sample data to click around in (`db/seeds/sample_data.rb`).
+Use **Dev sign-in** on the sign-in page as either of these people:
+
+- `alice@example.com` (Alice Sample)
+- `bob@example.com` (Bob Sample)
+
+Each has a "Just Me" list of their own, and they share a "Movie Night" list. `casey@example.com`
+is on it too, as someone who's been added but hasn't signed in yet. Between them the lists have
+titles not started, half-watched, watched, removed, tagged, and one that's coming soon. A few
+titles come from recorded TMDB responses, so this works without TMDB credentials. The rest are
+entered by hand and offer "Find on TMDB".
+
+To add it to an existing database, run `bin/rails db:seed`. It only adds what's missing and
+leaves your changes alone. `bin/setup --reset` starts over from a fresh database with the sample
+data. Other environments, production included, get none.
 
 ### Google sign-in credentials
 
