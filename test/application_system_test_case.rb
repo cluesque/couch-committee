@@ -4,8 +4,11 @@ require "capybara/cuprite"
 Capybara.enable_aria_label = true
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  # Chrome's own sandbox can't start inside containers (the dev sandbox, some CI runners).
-  driven_by :cuprite, screen_size: [ 390, 844 ], options: { browser_options: { "no-sandbox" => nil } }
+  # Chrome's own sandbox can't start inside containers (the dev sandbox, some CI runners). On a busy
+  # GitHub runner Chrome sometimes takes longer than Ferrum's default 10 seconds to start, which
+  # failed tests at random, so it gets 30.
+  driven_by :cuprite, screen_size: [ 390, 844 ],
+    options: { browser_options: { "no-sandbox" => nil }, process_timeout: 30 }
 
   setup do
     @google_authorize_url = GoogleSignIn.authorize_url
