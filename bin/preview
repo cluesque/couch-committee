@@ -2,9 +2,12 @@
 # Starts the app for a Superconductor live preview. It installs any gems that changed since the
 # environment was built (bin/setup only does work when something's missing), prepares the
 # database, then runs bin/dev listening on every address so the preview proxy can reach it.
+# It seeds every time, not just when the database is new, so a preview always has the sample
+# people and lists (db/seeds/sample_data.rb only adds what's missing).
 # config/environments/development.rb lets the preview's host (AGENT_WEB_HOST) in.
 set -e
 cd "$(dirname "$0")/.."
 
 bin/setup --skip-server
+bin/rails db:seed
 BINDING=0.0.0.0 exec bin/dev

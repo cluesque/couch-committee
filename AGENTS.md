@@ -107,7 +107,8 @@ README). The tests need neither, and never touch the network.
 - A data migration must not depend on app model classes that may change later. Define minimal
   model classes inside the migration, or use SQL.
 - CI runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must stay idempotent and
-  runnable.
+  runnable. In development only, it adds sample people and lists (`db/seeds/sample_data.rb`, see
+  README). When a change adds something worth click-testing, consider adding it there too.
 
 ## Testing
 
